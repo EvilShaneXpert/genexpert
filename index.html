@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GeneXpert</title>
+    <meta
+      name="description"
+      content="An interactive atlas of human population genetics: 245 modern and ancient populations, modelled ancestry, genetic distance, and guided tours of the major migrations."
+    />
+    <meta name="theme-color" content="#0b0f19" />
+    <meta name="color-scheme" content="dark" />
+
+    <!-- Social preview. og:image is deliberately absent: this ships as one local
+         file, so there is no hosted URL to point an image at. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="GeneXpert" />
+    <meta
+      property="og:description"
+      content="An interactive atlas of human population genetics: ancestry, genetic distance and migration, for 245 populations."
+    />
+    <meta name="twitter:card" content="summary" />
+
+    <!-- Inlined so the tab icon works with no network and no second file. -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f19'/%3E%3Cg fill='none' stroke='%2338bdf8' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M11 6c0 6 10 8 10 14M21 6c0 6-10 8-10 14'/%3E%3Cpath d='M11 26c0-2 10-2 10 0' stroke='%23e879f9'/%3E%3C/g%3E%3C/svg%3E"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="h-full bg-slate-950 text-slate-200">
+    <div id="root" class="h-full"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    /* Nothing in this app scrolls sideways; the panes scroll internally. */
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    /* Population ids (mod_YORUB) and haplogroup names (O2a, D4) sit right next
+       to figures, so a zero has to be unmistakable. Tabular spacing stays
+       opt-in, since it is only wanted where numbers stack into columns. */
+    font-variant-numeric: slashed-zero;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.25);
+    border-radius: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  :focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+  }
+
+  /* This app is mostly numbers -- distances, percentages, coordinates -- read
+     in columns. Tabular figures keep the columns straight; the slashed zero
+     stops 0 and O being confused in ids like mod_YORUB and haplogroup names
+     like O2a. */
+  .tabular-nums,
+  code,
+  kbd,
+  samp {
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Shadows on a dark slate ground: a neutral black shadow goes muddy against a
+   tinted surface, so these carry the same hue as the background instead. */
+@layer utilities {
+  .shadow-2xl {
+    --tw-shadow: 0 25px 50px -12px rgb(2 6 23 / 0.75);
+    --tw-shadow-colored: 0 25px 50px -12px var(--tw-shadow-color);
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000),
+      0 25px 50px -12px rgb(2 6 23 / 0.75),
+      0 0 0 1px rgb(148 163 184 / 0.06);
+  }
+}
+
+/* Icon weight. Lucide draws at stroke-width 2, which beside 11-13px
+   medium-weight text reads heavier than the type next to it. These sit outside
+   @layer base because the class is applied at runtime, and Tailwind drops
+   layer rules whose selector it cannot find in the source. */
+.lucide {
+  stroke-width: 1.75;
+}
+
+/* Bigger icons sit next to headings, and carry that weight. */
+.lucide[width='20'],
+.lucide[width='24'] {
+  stroke-width: 2;
+}

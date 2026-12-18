@@ -5,7 +5,18 @@ An interactive atlas of human population genetic structure: 245 populations
 zoomable network with modelled F<sub>ST</sub> distances, admixture pathways and a
 qpAdm-style modelling workbench.
 
-## Running it
+## Live version
+
+Runs in the cloud — nothing to install:
+
+- **App:** <https://evilshanexpert.github.io/genexpert/> — auto-deployed from
+  `main` on every push (see `.github/workflows/deploy.yml`).
+- **Formal qpAdm backend:** `GeneXpert_qpAdm_Colab.ipynb`, opened in Google
+  Colab, runs real qpAdm (ADMIXTOOLS 2) on the public AADR v66 dataset against
+  your own raw DNA.
+- **Functions and formulas:** [`FUNCTIONS.md`](FUNCTIONS.md).
+
+## Running it locally
 
 Double-click **`GeneXpert.bat`**. It opens the built app in its own window with
 no tabs or address bar.
@@ -22,7 +33,7 @@ npm run build
 ```
 
 For development with hot reload: `npm run dev`.
-To run the checks: `npm test` (49 assertions across two suites).
+To run the checks: `npm test` (59 assertions across two suites).
 
 ## What it does
 
@@ -326,14 +337,14 @@ src/
   types/genetics.ts        18 components and the core interfaces
   utils/
     geneticsMath.ts        drift tree, FST model, NNLS, Dijkstra
-    geneticsMath.test.ts   25 checks
+    geneticsMath.test.ts   26 checks
     layout.ts              one-shot d3-force layout, edge computation
   data/
     components.ts          component metadata, lineage colours, layers
-    ancientPopulations.ts  24 ancient genomes
+    ancientPopulations.ts  28 ancient genomes
     modernPopulations.ts   217 modern populations
     index.ts               validation, clusters, caches, derived sources
-    dataset.test.ts        24 integrity and sanity checks
+    dataset.test.ts        33 integrity and sanity checks
   store/useAtlas.ts        Zustand state
   components/              NetworkCanvas, InspectorDrawer, ComparisonBar,
                            AdmixtureLabModal, FilterSidebar, DataImport, charts

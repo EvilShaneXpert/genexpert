@@ -3,7 +3,8 @@
 An interactive atlas of human population genetic structure: 245 populations
 (28 ancient, 217 modern) across 9 macro-regions and 33 sub-regions, drawn as a
 zoomable network with modelled F<sub>ST</sub> distances, admixture pathways and a
-qpAdm-style modelling workbench.
+three-tier ancestry workbench (formal qpAdm, closest populations, and an
+exploratory mixture fit).
 
 ## Live version
 
@@ -46,11 +47,18 @@ To run the checks: `npm test` (59 assertions across two suites).
 - **Comparison.** Shift-click two nodes, or use *Compare*. Shows shared ancestry,
   a component-by-component mirror chart, and the shortest genetic bridge between
   them — a Dijkstra path over each population's six nearest neighbours.
-- **Admixture Lab.** Pick a target and 2–4 sources and a non-negative least
-  squares solver fits weights, or sweep every combination from a source pool and
-  rank the models by residual. For Punjabis it independently recovers roughly
-  58% Indus Periphery + 30% Steppe_MLBA + 12% Iran_N, close to the published
-  model.
+- **Research mode (Tier 1).** Formal qpAdm against real genotypes —
+  block-jackknife standard errors, a SNP count and a model p-value, the one layer
+  that can *reject* a model. It runs against a local qpAdm server, or hands you
+  the exact R script (and a ready-made Colab notebook) to run on your own AADR
+  download. Offline it computes nothing and says so: it never shows a model
+  estimate dressed up as qpAdm. A negative weight, or p below 0.05, fails.
+- **Admixture Lab (Tier 3, exploratory).** Pick a target and 2–4 sources and a
+  non-negative least squares solver fits weights, or sweep every combination from
+  a source pool and rank the models by residual. For Punjabis it independently
+  recovers roughly 58% Indus Periphery + 30% Steppe_MLBA + 12% Iran_N, close to
+  the published model. It is a distance fit with no rejection test, so it can
+  overfit; it defers to Tier 1.
 - **Ancestry layers.** Highlight any of 13 ancestral layers and the nodes
   recolour by how much of it they carry.
 - **Import.** Load your own G25 coordinates or qpAdm output as CSV to work with
@@ -227,6 +235,18 @@ are what "closest match" means. Nearest-neighbour agreement was 33%. Drift is
 reported separately instead, as the founder-effect metric.
 
 ## Plot my DNA
+
+Your result is laid out in three tiers, most rigorous first, and each is labelled
+as such on screen:
+
+1. **Formal qpAdm** — the source of truth (Research mode, above). The only layer
+   with error bars and a rejection test; it is the authority, and Tiers 2 and 3
+   only ever explore.
+2. **Closest populations** — your nearest reference groups by distance, inside one
+   coordinate space.
+3. **Exploratory mixture** — a percentage breakdown fitted to your coordinates.
+   Useful, but it has no rejection test and can overfit, so the app says so and
+   tells you to defer to Tier 1.
 
 Takes two kinds of paste, and keeps each inside one space, because a distance
 between a real G25 vector and a model vector is not merely imprecise — it is

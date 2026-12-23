@@ -49,10 +49,11 @@ their published FST is about 0.004).
 
 ## 2. Network, shortest path and tree views
 
-**kNN graph + Dijkstra** (`buildKnnGraph`, `shortestPath`). `k = 5` by default.
+**kNN graph + Dijkstra** (`buildKnnGraph`, `shortestPath`). The app builds it with
+`k = 6`.
 
 ```
-edge(a,b) exists if b in 5-nearest(a) or a in 5-nearest(b),  weight = FST(a,b)
+edge(a,b) exists if b in 6-nearest(a) or a in 6-nearest(b),  weight = FST(a,b)
 path(s,t) = argmin over chains of  sum FST(edge)          (binary-heap Dijkstra)
 ```
 
@@ -201,6 +202,43 @@ component for an F1.
   **karyogram** is a chromosome view; **story tour** is a guided walkthrough;
   **CSV / G25 import** reads rows like `Label,0.012,-0.045,...`.
 
+## 9. AI helper (`src/ai/`)
+
+A small language model (Qwen3.5, 4B parameters, 4-bit) runs in the visitor's
+browser on WebGPU, through WebLLM in a worker. It is **not** the source
+of any figure: it chooses a command, the app runs that command with the same
+functions the panels use, and the model only explains the result.
+
+```
+question -> grammar-constrained command   (EBNF built from the command table)
+         -> lookups.ts runs it against POPULATIONS / fst / fitAdmixture / ...
+         -> result text (plain English, every ancestry spelled out)
+         -> model writes "ANSWER: ..." from that text
+         -> every figure in the answer is matched against the result text
+```
+
+Guards, in `agent.ts`:
+
+- The grammar admits only a real command line or `ANSWER: `, so a malformed or
+  invented command cannot reach the app.
+- A question that names something in the atlas must be looked up first; the
+  model cannot answer from memory on its first turn.
+- App controls (`show`, `view`, `highlight`, `filter`, `open`, `reset`) are in a
+  separate grammar, offered only when the question asks for something on screen.
+- At most 3 rounds of lookups, and repeating a lookup forces the answer.
+- `unsupported()` lists decimals, percentages and numbers above 12 in the answer
+  that appear nowhere in the lookup text (within rounding). The UI shows them as
+  not coming from the atlas.
+
+Name matching (`names.ts`) resolves demonyms, countries and spellings to atlas
+entries, reports when a name covers several entries, and refuses to map caste,
+clan or sect names onto any population.
+
+The library is fetched from a pinned URL and checked against an SRI hash before
+it is run; the model's config, tokenizer and compiled library are pinned to a
+revision and hash-checked by WebLLM. Nothing is loaded until the visitor opts in,
+and the questions themselves never leave the page.
+
 ## Honest limits
 
 - The reference set is public data, so some populations are thin. The South Asian
@@ -213,4 +251,7 @@ component for an F1.
   model. Tier 1 (qpAdm on real genotypes) is the part that can reject a model.
 - No real G25 coordinates are bundled, by design: where a reliable value does not
   exist, the app does not invent one.
+- The AI helper's figures come from the atlas, but its wording is a small model's
+  and can still be wrong. Every answer lists what it looked up, so it can be
+  checked in one click.
 - Not a medical or legal ancestry test. Read every result with its error bars.

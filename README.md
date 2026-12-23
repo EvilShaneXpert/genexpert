@@ -34,7 +34,7 @@ npm run build
 ```
 
 For development with hot reload: `npm run dev`.
-To run the checks: `npm test` (59 assertions across two suites).
+To run the checks: `npm test` (75 assertions across three suites).
 
 ## What it does
 
@@ -63,6 +63,9 @@ To run the checks: `npm test` (59 assertions across two suites).
   recolour by how much of it they carry.
 - **Import.** Load your own G25 coordinates or qpAdm output as CSV to work with
   real numbers instead of the built-in estimates.
+- **Ask AI.** A helper that answers questions in plain English — "how related are
+  Finns and Greeks?", "which Europeans have the most steppe ancestry?" — and
+  works the app when asked. See below.
 
 ## How the numbers work
 
@@ -163,7 +166,8 @@ the clearest cases.
 
 The coastlines, country borders and the whole basemap ship inside the file:
 there is no API key and no network request, which is what lets the app work by
-double-clicking it offline.
+double-clicking it offline. The AI helper below is the one exception, and it
+asks before downloading anything.
 
 Latitude and longitude for all 245 populations live in `src/data/geography.ts`,
 as one tested table rather than being split across the two population files, so
@@ -365,6 +369,12 @@ src/
     modernPopulations.ts   217 modern populations
     index.ts               validation, clusters, caches, derived sources
     dataset.test.ts        33 integrity and sanity checks
+  ai/
+    names.ts               atlas names, demonyms and spellings
+    lookups.ts             what the AI helper can look up and do
+    agent.ts               prompt, grammar, command loop, figure check
+    engine.ts              WebLLM in a worker, pinned and hash-checked
+    agent.test.ts          16 checks
   store/useAtlas.ts        Zustand state
   components/              NetworkCanvas, InspectorDrawer, ComparisonBar,
                            AdmixtureLabModal, FilterSidebar, DataImport, charts
@@ -373,6 +383,37 @@ src/
 The graph is Canvas 2D rather than SVG so that frame cost stays flat at 241
 nodes. The force layout runs once at module load and is then static, so panning
 and zooming never re-solve it.
+
+## Ask AI
+
+A small language model (Qwen3.5, 4B parameters, 4-bit) runs **in the visitor's own
+browser** on WebGPU, through WebLLM. There is no key, no account and no server:
+after a one-time download the questions never leave the computer.
+
+It is not the source of any figure. It picks a command; the app runs that command
+with the same functions the panels use; the model explains the result in plain
+words. A grammar admits only real commands, a question that names a population
+must be looked up before it can be answered, and every figure in the answer is
+checked against the lookup text — anything the atlas did not supply is flagged on
+screen. Each answer lists what it looked up, and each of those opens the same
+thing in the app, so no claim has to be taken on trust.
+
+It also drives the atlas: *show me the Basques*, *highlight steppe ancestry*,
+*switch to the map*, *open the lab*. Those only run when the question asks for
+something on screen.
+
+What it will not do: invent a population the atlas does not have (caste, clan and
+sect names included), present a modelled distance as a measurement, or answer
+without looking first. It still words things clumsily sometimes, so the chips under each answer are the
+check. A smaller 2B model was tried and dropped: asked where haplogroup R1b is
+common, it answered from steppe-ancestry percentages, as confidently as if it
+were right.
+
+The 2.4 GB download comes from jsDelivr, Hugging Face and GitHub,
+pinned to a revision and verified against SRI hashes before anything runs; it is
+kept in the browser for next time and can be deleted from the same panel. Nothing
+loads until the visitor asks for it, so the rest of the app is untouched — and
+without WebGPU the panel says so plainly instead of failing.
 
 ## Tours
 

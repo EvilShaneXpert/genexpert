@@ -15,6 +15,7 @@ import ResearchPanel from './components/ResearchPanel.tsx';
 import StoryTourOverlay from './components/StoryTourOverlay.tsx';
 import OffspringModal from './components/OffspringModal.tsx';
 import ComponentLegend from './components/ComponentLegend.tsx';
+import AskPanel from './components/AskPanel.tsx';
 import { useAtlas } from './store/useAtlas.ts';
 
 export default function App() {
@@ -26,6 +27,7 @@ export default function App() {
   const closeOffspring = useAtlas((s) => s.closeOffspring);
   const closeTour = useAtlas((s) => s.closeTour);
   const closeResearch = useAtlas((s) => s.closeResearch);
+  const closeAsk = useAtlas((s) => s.closeAsk);
   const view = useAtlas((s) => s.view);
 
   useEffect(() => {
@@ -50,6 +52,7 @@ export default function App() {
         if (st.offspringOpen) return closeOffspring();
         if (st.dnaOpen) return closeDna();
         if (st.labOpen) return closeLab();
+        if (st.askOpen) return closeAsk();
         if (st.comparisonA || st.comparisonB) return clearComparison();
         select(null);
       }
@@ -70,7 +73,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [closeLab, closeDna, closeOffspring, closeTour, closeResearch, clearComparison, select]);
+  }, [closeLab, closeDna, closeOffspring, closeTour, closeResearch, closeAsk, clearComparison, select]);
 
   return (
     <div
@@ -106,6 +109,7 @@ export default function App() {
           <PanelLeft size={17} />
         </button>
         <PickBanner />
+        <AskPanel />
       </main>
       <InspectorDrawer />
       <ComparisonBar />

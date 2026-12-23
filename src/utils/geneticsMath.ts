@@ -235,6 +235,11 @@ export function modelFst(
   return ancestry + (trim(a.drift) + trim(b.drift)) * independent + SUBCOMPONENT_FLOOR;
 }
 
+/** An FST distance in plain words. */
+export const fstWords = (v: number): string =>
+  v < 0.005 ? 'Nearly identical' : v < 0.015 ? 'Very close' : v < 0.035 ? 'Close'
+    : v < 0.07 ? 'Moderate' : v < 0.12 ? 'Distant' : 'Very distant';
+
 /** Mean ancestry of a set of populations, renormalised to 100. */
 export function meanMix(members: ReadonlyArray<{ mix: AncestryVector }>): AncestryVector {
   const out: AncestryVector = {};

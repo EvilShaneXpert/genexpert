@@ -71,6 +71,7 @@ export interface AtlasState {
   offspringOpen: boolean;
   tourOpen: boolean;
   researchOpen: boolean;
+  askOpen: boolean;
   /** The user's own pasted coordinates, if any. Never leaves the page. */
   userSamples: UserSample[];
   activeUserId: string | null;
@@ -110,6 +111,8 @@ export interface AtlasState {
   closeResearch: () => void;
   openTour: () => void;
   closeTour: () => void;
+  openAsk: () => void;
+  closeAsk: () => void;
   openOffspring: () => void;
   closeOffspring: () => void;
   closeDna: () => void;
@@ -152,6 +155,7 @@ export const useAtlas = create<AtlasState>((set, get) => ({
   offspringOpen: false,
   tourOpen: false,
   researchOpen: false,
+  askOpen: false,
   userSamples: [],
   activeUserId: null,
 
@@ -296,6 +300,8 @@ export const useAtlas = create<AtlasState>((set, get) => ({
   closeResearch: () => set({ researchOpen: false }),
   openTour: () => set({ tourOpen: true }),
   closeTour: () => set({ tourOpen: false }),
+  openAsk: () => set({ askOpen: true }),
+  closeAsk: () => set({ askOpen: false }),
   openOffspring: () => set({ offspringOpen: true }),
   closeOffspring: () => set({ offspringOpen: false }),
   openDna: () => set({ dnaOpen: true }),

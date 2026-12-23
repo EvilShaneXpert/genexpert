@@ -4,12 +4,8 @@ import { ArrowLeftRight, X } from 'lucide-react';
 import { BY_ID, fst } from '../data/index.ts';
 import { useAtlas } from '../store/useAtlas.ts';
 import { StackedBar, colourOf, labelOf, sortedMix } from './charts.tsx';
-import { cosine, euclidean } from '../utils/geneticsMath.ts';
+import { cosine, euclidean, fstWords } from '../utils/geneticsMath.ts';
 import type { Component, Population } from '../types/genetics.ts';
-
-const verdict = (v: number) =>
-  v < 0.005 ? 'Nearly identical' : v < 0.015 ? 'Very close' : v < 0.035 ? 'Close'
-    : v < 0.07 ? 'Moderate' : v < 0.12 ? 'Distant' : 'Very distant';
 
 export function PickBanner() {
   const pickingSecond = useAtlas((s) => s.pickingSecond);
@@ -76,7 +72,7 @@ function Body({
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-3">
-        <Stat label="Model FST" value={v.toFixed(4)} sub={verdict(v)} tone="text-sky-300" />
+        <Stat label="Model FST" value={v.toFixed(4)} sub={fstWords(v)} tone="text-sky-300" />
         <Stat label="Shared ancestry" value={`${shared.toFixed(0)}%`} sub="Overlap of the two breakdowns" tone="text-fuchsia-300" />
       </div>
       <div className="mt-2 grid grid-cols-2 gap-3 text-[11px] text-slate-500">
@@ -136,7 +132,7 @@ function Body({
             Path total {path.total.toFixed(4)} across {path.nodes.length - 1} steps; direct distance{' '}
             {path.direct.toFixed(4)}.{' '}
             {path.total < path.direct * 0.9
-              ? 'The steps add up to less than the direct distance. That is expected: Fâ€‰ST here grows faster than linearly with ancestry difference, so a chain of small hops through populations that really exist costs less than one large jump.'
+              ? 'The steps add up to less than the direct distance. That is expected: FST here grows faster than linearly with ancestry difference, so a chain of small hops through populations that really exist costs less than one large jump.'
               : path.total > path.direct * 1.15
                 ? 'The chain costs more than going straight, so there is no smooth run of intermediate populations between these two.'
                 : 'The chain and the direct distance are close, so these two sit on one continuous cline.'}

@@ -34,7 +34,7 @@ npm run build
 ```
 
 For development with hot reload: `npm run dev`.
-To run the checks: `npm test` (75 assertions across three suites).
+To run the checks: `npm test` (76 assertions across three suites).
 
 ## What it does
 
@@ -374,7 +374,7 @@ src/
     lookups.ts             what the AI helper can look up and do
     agent.ts               prompt, grammar, command loop, figure check
     engine.ts              WebLLM in a worker, pinned and hash-checked
-    agent.test.ts          16 checks
+    agent.test.ts          17 checks
   store/useAtlas.ts        Zustand state
   components/              NetworkCanvas, InspectorDrawer, ComparisonBar,
                            AdmixtureLabModal, FilterSidebar, DataImport, charts
@@ -414,6 +414,13 @@ pinned to a revision and verified against SRI hashes before anything runs; it is
 kept in the browser for next time and can be deleted from the same panel. Nothing
 loads until the visitor asks for it, so the rest of the app is untouched — and
 without WebGPU the panel says so plainly instead of failing.
+
+A laptop usually has two graphics chips, and the browser may pick the weaker
+one, which can take the download and still not run the model. The helper tries a
+real request before it reports itself ready, so that turns into one plain
+sentence at the start rather than an error in the middle of a conversation. On
+Windows, Settings → System → Display → Graphics can point the browser at the
+faster card.
 
 ## Tours
 

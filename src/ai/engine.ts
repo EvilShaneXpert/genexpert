@@ -124,28 +124,39 @@ export interface Engine {
 export class AiError extends Error {}
 
 /** What a visitor can be told to do about it, or null when they cannot. */
+/** Errors that mean the model is gone: the engine has to be thrown away, not asked again. */
+export const FATAL = /device was lost|device lost|DEVICE_HUNG|compatible GPU|deleted object|GrammarMatcher|unreachable/i;
+
 export function adviceFor(message: string): string | null {
+  if (/deleted object|GrammarMatcher|unreachable/i.test(message))
+    return 'This graphics card could not keep the model running, which usually means too little graphics memory. On a laptop with two graphics chips the browser may be using the weaker one; Windows Graphics settings can point it at the faster card.';
   if (/device was lost|device lost|DEVICE_HUNG|compatible GPU/i.test(message))
-    return 'The graphics driver dropped the model. Reload the page to try again; a smaller model is less likely to do this.';
+    return 'The graphics driver dropped the model. Reload the page to try again.';
   if (/quota|storage|QuotaExceeded/i.test(message))
-    return 'There is not enough free storage in this browser for the model. Clear some space, or try the smaller model.';
+    return 'There is not enough free storage in this browser for the model. Clear some space and try again.';
   if (/integrity|IntegrityError/i.test(message))
     return 'A downloaded file did not match its expected contents, so it was not used. Try again later.';
   if (/NetworkError|Failed to fetch|network/i.test(message))
     return 'The download was interrupted. Check the connection and try again; finished parts are kept.';
-  if (/out of memory|OOM|allocat/i.test(message)) return 'The graphics card ran out of memory. Try the smaller model.';
+  if (/out of memory|OOM|allocat/i.test(message))
+    return 'The graphics card ran out of memory. Close other tabs and programs that use the card, then try again.';
   return null;
 }
 
 /** Only what this file touches of WebGPU, so the app needs no extra type package for one call. */
-type Gpu = { requestAdapter: () => Promise<{ features: { has: (f: string) => boolean } } | null> };
+type Gpu = {
+  requestAdapter: () => Promise<{ features: { has: (f: string) => boolean }; limits: { maxBufferSize?: number } } | null>;
+};
 
 /** Whether this browser can run a model at all, and which build it needs. */
-export async function checkGpu(): Promise<{ ok: boolean; f16: boolean; why?: string }> {
+export async function checkGpu(): Promise<{ ok: boolean; f16: boolean; why?: string; maxMB?: number }> {
   if (!('gpu' in navigator)) return { ok: false, f16: false, why: 'This browser has no WebGPU, which the model needs. Chrome, Edge or a recent Safari can run it.' };
   const adapter = await (navigator.gpu as Gpu).requestAdapter().catch(() => null);
   if (!adapter) return { ok: false, f16: false, why: 'No usable graphics card was found. On a laptop this is often a browser setting rather than the hardware.' };
-  return { ok: true, f16: adapter.features.has('shader-f16') };
+  // WebGPU hides total memory, so this is only the largest single allocation: a hint for the
+  // failure message, never a gate — a card that reports little may still run the model.
+  const maxMB = adapter.limits.maxBufferSize ? Math.round(adapter.limits.maxBufferSize / 1048576) : undefined;
+  return { ok: true, f16: adapter.features.has('shader-f16'), maxMB };
 }
 
 /** True when the model is already downloaded, so the visitor is not warned about a download twice. */
@@ -203,6 +214,34 @@ export async function start(
   } catch (e) {
     worker.terminate();
     throw e;
+  }
+
+  // A card can report a device, download the model and still die the moment real work starts.
+  // Finding that out here rather than on the first question is the difference between "this card
+  // cannot run it" and a WebAssembly error in the middle of a conversation.
+  // A short request is not enough: a card can pass it and still die on the first real question,
+  // whose prompt runs to hundreds of tokens and builds a table over the whole vocabulary. So the
+  // check is the same shape and size as a real one, and a card that cannot take it fails here,
+  // before anyone has typed anything.
+  onProgress('Checking the graphics card', 0.99);
+  try {
+    await call(
+      'ask',
+      {
+        messages: [{ role: 'user', content: `${'The atlas holds modern and ancient groups, their ancestry and the distances between them. '.repeat(24)}Say ok.` }],
+        max_tokens: 2,
+        temperature: 0,
+        response_format: { type: 'grammar', grammar: 'root ::= "ok"' },
+      },
+      () => {},
+    );
+  } catch (e) {
+    worker.terminate();
+    const why = (e as Error).message;
+    if (!FATAL.test(why)) throw new AiError(why);
+    throw new AiError(
+      'The model downloaded, but this graphics card could not run it. On a laptop with two graphics chips the browser may be using the weaker one; Windows Graphics settings can point it at the faster card.',
+    );
   }
 
   return {

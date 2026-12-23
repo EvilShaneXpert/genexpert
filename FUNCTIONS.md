@@ -234,6 +234,12 @@ Name matching (`names.ts`) resolves demonyms, countries and spellings to atlas
 entries, reports when a name covers several entries, and refuses to map caste,
 clan or sect names onto any population.
 
+Loading ends with a request the size of a real one, through the same
+grammar-constrained path. A card that reports a device, takes the 2.4 GB
+download and then gives out — common on the weaker of a laptop's two graphics
+chips — fails there, in plain words, instead of returning a WebAssembly error on
+the visitor's first question.
+
 The library is fetched from a pinned URL and checked against an SRI hash before
 it is run; the model's config, tokenizer and compiled library are pinned to a
 revision and hash-checked by WebLLM. Nothing is loaded until the visitor opts in,

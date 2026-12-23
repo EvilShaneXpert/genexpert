@@ -148,6 +148,19 @@ await ok('a model that only moves the app does not get to narrate it', async () 
   useAtlas.getState().select(null);
 });
 
+// A card that gives out mid-answer reported a WebAssembly message to the visitor, so the words
+// it maps to, and the engine being thrown away, are both checked.
+await ok('a card that drops the model is explained in plain words', async () => {
+  const { FATAL, adviceFor } = await import('./engine.ts');
+  const real = 'Cannot pass deleted object as a pointer of type GrammarMatcher';
+  assert.ok(FATAL.test(real), 'the error that ends a model must count as fatal');
+  assert.ok(FATAL.test('Device was lost'));
+  assert.ok(!FATAL.test('Failed to fetch'), 'a failed download is not fatal: the engine can be kept');
+  const said = adviceFor(real) ?? '';
+  assert.ok(/graphics memory/.test(said) && !/GrammarMatcher|deleted/.test(said), 'no WebAssembly wording: ' + said);
+  assert.equal(adviceFor('something else entirely'), null);
+});
+
 // Deleting a download is the one engine path that runs without a graphics card, so it is checked here.
 await ok('deleting a download clears every file of that model', async () => {
   const files = new Map<string, Set<string>>();

@@ -12,7 +12,7 @@ import { useAtlas } from '../store/useAtlas.ts';
 import { ask, shorten } from '../ai/agent.ts';
 import type { Message } from '../ai/agent.ts';
 import type { Looked } from '../ai/lookups.ts';
-import { MODELS, adviceFor, checkGpu, isDownloaded, removeDownload, start } from '../ai/engine.ts';
+import { FATAL, MODELS, adviceFor, checkGpu, isDownloaded, removeDownload, start } from '../ai/engine.ts';
 import type { Engine, Model } from '../ai/engine.ts';
 
 interface Turn {
@@ -123,7 +123,8 @@ export default function AskPanel() {
     } catch (e) {
       const message = (e as Error).message;
       setTurns((t) => [...t, { ...live, failed: adviceFor(message) ?? message }]);
-      if (adviceFor(message)?.startsWith('The graphics driver')) {
+      // The model is gone after one of these, so stop offering a chat that cannot answer.
+      if (FATAL.test(message)) {
         using.close();
         setEngine(null);
       }
@@ -243,7 +244,7 @@ export default function AskPanel() {
 
         {problem && (
           <p className="mt-4 rounded-lg border border-rose-400/25 bg-rose-500/[.08] p-2.5 text-xs leading-relaxed text-rose-200/90">
-            {adviceFor(problem) ?? `Something went wrong: ${problem}`}
+            {adviceFor(problem) ?? problem}
           </p>
         )}
       </div>
